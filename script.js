@@ -1,7 +1,7 @@
 (() => {
   const organizations = [
-    {name:"Google DeepMind", logo:"images/oss/deepmind.svg", repos:["google-deepmind/formal-conjectures"]},
-    {name:"LLVM", logo:"images/oss/llvm.svg", repos:["llvm/llvm-project","llvm/llvm-blog-www"]},
+    {name:"Google DeepMind", logo:"images/brands/google-deepmind.png", repos:["google-deepmind/formal-conjectures"]},
+    {name:"LLVM", logo:"images/brands/llvm.png", repos:["llvm/llvm-project","llvm/llvm-blog-www"]},
     {name:"Supabase", logo:"images/oss/supabase.svg", repos:["supabase/realtime","supabase/supabase"]},
     {name:"Community", logo:null, repos:["ni5arga/deanonymizer","f3d-app/f3d","mozilla-mobile/mozilla-vpn-client","Nano-Collective/nanocoder","tentse/themecp-frontend-v2"]}
   ];
@@ -91,7 +91,12 @@
   const setTheme = theme => {
     document.body.classList.toggle("light", theme === "light");
     if (themeMeta) themeMeta.content = theme === "light" ? "#ffffff" : "#0f0e0e";
-    if (themeToggle) themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+      themeToggle.innerHTML = theme === "light"
+        ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>`
+        : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>`;
+    }
     try { localStorage.setItem("portfolio-theme", theme); } catch {}
   };
   let preferredTheme = "dark";
