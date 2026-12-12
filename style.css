@@ -16,3 +16,43 @@ body.light{color-scheme:light;--page:#fff;--panel:#fff;--panel-raised:#fafafa;--
 .profile-avatar{display:block;padding:0;cursor:pointer;outline:1px solid #ffffff35;outline-offset:-1px}.profile-avatar:before,.profile-avatar:after{display:none}.profile-avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%}.credential img{width:13px;height:13px;object-fit:contain}.experience-mark img{display:block;width:22px;height:22px;object-fit:contain}.experience-mark.micro-mark{background:#050505;border-color:#050505}.experience-mark.micro-mark img{width:20px;height:20px}.experience-mark.llvm-mark img{width:24px;height:20px}.experience-mark.gsoc-mark{background:#241d16;border-color:#584127}.experience-mark.gsoc-mark img{width:22px;height:22px}.contact-icon svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.contact-icon .github-mark{fill:currentColor;stroke:none}.org-logo{background:#f7f7f7}.org-logo img{width:20px;height:20px}.org-card:has(img[src$="llvm.png"]) .org-logo{background:#1b1b1b}.coffee-button{position:fixed;z-index:60;right:max(18px,calc((100vw - var(--max))/2 - 76px));bottom:18px;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #d1b500;border-radius:6px;background:#ffdd00;color:#111;box-shadow:0 6px 22px #0006;font:600 11px var(--sans);transition:transform .18s,box-shadow .18s,background .18s}.coffee-button:hover{transform:translateY(-2px);box-shadow:0 10px 28px #0008;background:#ffe52d}.coffee-cup{display:grid;place-items:center;width:20px;height:20px}.coffee-cup svg{width:19px;height:19px;fill:none;stroke:#171717;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.coffee-button{right:18px}
 @media(max-width:640px){.coffee-button{right:12px;bottom:12px;padding:8px 10px;font-size:10px}.profile-avatar{object-position:center 22%}}
+/* Samworks-inspired layout refinements */
+.portfolio-frame{margin-top:40px}
+.portfolio-frame:before,.portfolio-frame:after{left:0;right:0;width:auto;transform:none}
+.contact-links{gap:8px}
+.contact-links a{width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #292929;border-radius:8px;font-size:0;color:#d3d3d3}
+.contact-links a:hover{background:#191919;border-color:#505050;color:#fff}
+.contact-icon{width:16px;height:16px;min-width:16px}
+.contact-icon svg{width:16px;height:16px}
+.about-list{font-size:13px}
+.contact-intro{font-size:12px}
+.project-card{min-height:445px}
+.project-art{height:220px;border-radius:6px 6px 5px 5px}
+.project-head h3{font-size:18px}
+.project-copy>p{font-size:12px}
+.project-tags span{font-size:8px}
+.live-badge{font-size:9px}
+.experience-info p,.experience-info ul{font-size:10px}
+.org-name{font-size:10px}
+.highlight-card p{font-size:9px}
+.tech-grid{display:flex;flex-wrap:wrap;gap:5px;border:0}
+.tech-item{height:30px;min-height:30px;display:inline-flex;flex-direction:row;justify-content:flex-start;gap:6px;padding:4px 8px;border:1px solid #282828;border-radius:5px;background:#141414;color:#b7b7b7}
+.tech-item:hover{background:#1b1b1b;border-color:#454545}
+.tech-item>span:last-child{font-size:9px}
+.tech-icon{width:14px;height:14px;flex:0 0 14px;border:0;border-radius:0;background:transparent;font-size:9px}
+@media(max-width:640px){
+  .portfolio-frame{margin-top:40px}
+  .project-card{min-height:430px}
+  .project-art{height:220px}
+  .contact-links a{width:38px;height:38px}
+  .about-list{font-size:12.5px}
+  .project-copy>p{font-size:11px}
+  .project-tags span{font-size:7px}
+  .tech-item{height:29px;min-height:29px;padding:4px 7px}
+  .tech-item>span:last-child{font-size:8px}
+  .tech-icon{width:13px;height:13px;flex-basis:13px;font-size:8px}
+  .calendar-wrap{overflow:hidden}
+  .calendar-grid,.month-labels{min-width:0;grid-template-columns:repeat(53,minmax(0,1fr));column-gap:2px}
+  .calendar-grid{grid-template-rows:repeat(7,7px);row-gap:2px}
+  .day-cell{height:7px;border-radius:1px}
+}
