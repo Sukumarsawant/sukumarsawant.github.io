@@ -1,125 +1,81 @@
-document.addEventListener("DOMContentLoaded", () => {
-  initOssSort();
-  startTitleRotator();
-  initNavScrollSpy();
-});
-
-function toggleMenu() {
-  const navbarLinks = document.getElementById("navbarLinks");
-  const hamburger = document.querySelector(".hamburger");
-  const expanded = navbarLinks.classList.toggle("active");
-  if (hamburger) {
-    hamburger.setAttribute("aria-expanded", String(expanded));
-  }
-}
-
-// Close mobile menu on link click
-document.querySelectorAll(".pageLinks a").forEach((link) => {
-  link.addEventListener("click", () => {
-    const navbarLinks = document.getElementById("navbarLinks");
-    if (navbarLinks.classList.contains("active")) {
-      navbarLinks.classList.remove("active");
-    }
-  });
-});
-
-let titleInterval;
-
-function startTitleRotator() {
-  const titles = [
-    "a compiler & systems enthusiast.",
-    "a gsoc '26 contributor at llvm.",
-    "a software engineer.",
-    "an open source developer.",
-    "a competitive programmer.",
-    "an ai/ml builder.",
-    "a c++ & python developer."
+(() => {
+  const selected = [
+    {name:"Google DeepMind", logo:"images/oss/deepmind.svg", repos:["google-deepmind/formal-conjectures"]},
+    {name:"LLVM", logo:"images/oss/llvm.svg", repos:["llvm/llvm-project","llvm/llvm-blog-www"]},
+    {name:"Supabase", logo:"images/oss/supabase.svg", repos:["supabase/realtime","supabase/supabase"]},
+    {name:"Community", logo:null, repos:["ni5arga/deanonymizer","f3d-app/f3d","mozilla-mobile/mozilla-vpn-client","Nano-Collective/nanocoder","tentse/themecp-frontend-v2"]}
   ];
-  const el = document.querySelector(".fieldName");
-  if (!el) return;
-  if (titleInterval) clearInterval(titleInterval);
-  let idx = 0;
-  titleInterval = setInterval(() => {
-    el.textContent = titles[idx];
-    idx = (idx + 1) % titles.length;
-  }, 2200);
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && titleInterval) clearInterval(titleInterval);
-  else if (!document.hidden) startTitleRotator();
-});
-
-function initOssSort() {
-  const root = document.getElementById("oss");
-  const buttons = document.querySelectorAll("[data-oss-sort]");
-  if (!root || !buttons.length) return;
-
-  const original = root.innerHTML;
-  let mode = "default";
-
-  function setActive(next) {
-    mode = next;
-    buttons.forEach((btn) => {
-      const on = btn.getAttribute("data-oss-sort") === next;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
+  const filters = document.querySelector("#org-filters");
+  const groups = document.querySelector("#oss-groups");
+  const totalEl = document.querySelector("#oss-total");
+  if (filters && groups && totalEl) {
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    let records = [];
+    let active = "All";
+    const repoURL = (repo) => `https://github.com/${repo}`;
+    const render = () => {
+      const filtered = selected.filter(org => active === "All" || org.name === active);
+      const renderGroups = filtered.map((org, index) => {
+        const repos = org.repos.map(repo => {
+          const matches = records.filter(item => `${item.organization}/${item.repository}`.toLowerCase() === repo.toLowerCase());
+          if (!matches.length) return "";
+          const closedPRURL = `https://github.com/${repo}/pulls?q=is%3Apr+author%3Asukumarsawant+state%3Aclosed`;
+          return `<div class="repo-item"><a href="${closedPRURL}" target="_blank" rel="noopener">${escapeHTML(repo)}</a><span class="repo-prs">${matches.length} PR${matches.length === 1 ? "" : "s"}</span></div>`;
+        }).join("");
+        const includedRepos = org.repos.filter(repo => records.some(item => `${item.organization}/${item.repository}`.toLowerCase() === repo.toLowerCase()));
+        if (!includedRepos.length) return "";
+        const count = includedRepos.reduce((sum, repo) => sum + records.filter(item => `${item.organization}/${item.repository}`.toLowerCase() === repo.toLowerCase()).length, 0);
+        const logo = org.logo ? `<img src="${org.logo}" alt="" loading="lazy">` : `<span class="community-logo">⌘</span>`;
+        return `<section class="oss-group${index === 0 ? " open" : ""}"><button class="oss-group-head" type="button" aria-expanded="${index === 0}" aria-controls="repos-${index}"><span class="org-logo">${logo}</span><span class="org-name">${escapeHTML(org.name)}</span><span class="org-count">${count} PR${count === 1 ? "" : "s"}</span><span class="org-chevron" aria-hidden="true">⌄</span></button><div class="repo-list" id="repos-${index}">${repos}</div></section>`;
+      }).join("");
+      groups.innerHTML = renderGroups || `<p class="section-note">Contribution data is unavailable right now.</p>`;
+      const allClosed = selected.reduce((sum, org) => sum + org.repos.reduce((repoSum, repo) => repoSum + records.filter(item => `${item.organization}/${item.repository}`.toLowerCase() === repo.toLowerCase()).length, 0), 0);
+      totalEl.textContent = `${allClosed} PRs`;
+      groups.querySelectorAll(".oss-group-head").forEach(button => button.addEventListener("click", () => {
+        const group = button.closest(".oss-group");
+        const open = group.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(open));
+      }));
+      filters.querySelectorAll(".filter-btn").forEach(button => {
+        const isActive = button.dataset.org === active;
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+    };
+    filters.innerHTML = ["All", ...selected.map(org => org.name)].map(name => `<button class="filter-btn" type="button" data-org="${escapeHTML(name)}" aria-pressed="${name === active}">${escapeHTML(name)}</button>`).join("");
+    filters.addEventListener("click", event => {
+      const button = event.target.closest("[data-org]");
+      if (!button) return;
+      active = button.dataset.org;
+      render();
+    });
+    fetch("contributions.json").then(response => {
+      if (!response.ok) throw new Error("Contribution snapshot unavailable");
+      return response.json();
+    }).then(data => {
+      const allowed = new Set(selected.flatMap(org => org.repos.map(repo => repo.toLowerCase())));
+      records = data.filter(item => item.state === "closed" && allowed.has(`${item.organization}/${item.repository}`.toLowerCase()));
+      render();
+    }).catch(() => {
+      totalEl.textContent = "";
+      groups.innerHTML = `<p class="section-note">Contribution data is temporarily unavailable.</p>`;
     });
   }
 
-  function renderSorted(key) {
-    const items = Array.from(root.querySelectorAll(".ossItem"));
-    if (!items.length) return;
-    const other = key === "prs" ? "stars" : "prs";
-    items.sort((a, b) => {
-      const av = Number(a.getAttribute(`data-${key}`) || 0);
-      const bv = Number(b.getAttribute(`data-${key}`) || 0);
-      if (bv !== av) return bv - av;
-      const a2 = Number(a.getAttribute(`data-${other}`) || 0);
-      const b2 = Number(b.getAttribute(`data-${other}`) || 0);
-      if (b2 !== a2) return b2 - a2;
-      return (a.querySelector(".ossRepo")?.textContent || "").localeCompare(
-        b.querySelector(".ossRepo")?.textContent || ""
-      );
+  document.querySelectorAll("[data-skill-filter]").forEach(button => button.addEventListener("click", () => {
+    const category = button.dataset.skillFilter;
+    document.querySelectorAll("[data-skill-filter]").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
     });
-    const label = key === "prs" ? "Sorted by Contributions / PRs" : "Sorted by GitHub Stars";
-    const category = document.createElement("div");
-    category.className = "ossCategory";
-    category.innerHTML = `<div class="ossCategoryName">${label}</div><div class="ossList"></div>`;
-    items.forEach((item) => category.querySelector(".ossList").appendChild(item));
-    root.replaceChildren(category);
+    document.querySelectorAll("[data-skill]").forEach(skill => {
+      skill.classList.toggle("is-hidden", category !== "all" && skill.dataset.skill !== category);
+    });
+  }));
+
+  const coverVideo = document.querySelector(".cover-video");
+  if (coverVideo && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    coverVideo.pause();
+    coverVideo.removeAttribute("autoplay");
   }
-
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const next = btn.getAttribute("data-oss-sort") || "default";
-      if (next === mode) return;
-      root.innerHTML = original;
-      setActive(next);
-      if (next !== "default") renderSorted(next);
-    });
-  });
-}
-
-function initNavScrollSpy() {
-  const sections = document.querySelectorAll("main > div[id]");
-  const navLinks = document.querySelectorAll(".pageLinks a");
-
-  window.addEventListener("scroll", () => {
-    let current = "";
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop - 120;
-      if (window.pageYOffset >= sectionTop) {
-        current = section.getAttribute("id");
-      }
-    });
-
-    navLinks.forEach((link) => {
-      link.classList.remove("active");
-      if (current && link.getAttribute("href") === `#${current}`) {
-        link.classList.add("active");
-      }
-    });
-  });
-}
-
+})();
